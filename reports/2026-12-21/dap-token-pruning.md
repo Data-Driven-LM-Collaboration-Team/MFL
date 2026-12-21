@@ -154,12 +154,10 @@ $$
 根据梯度的定义，我们可以对 Yes 和 No 的 Logit 分差进行反向传播，计算该分差相对于输入 PMV Token 的梯度。
 
 $$
-g_i=
-\frac{\partial(z_{\text{yes}}-z_{\text{no}})}
-{\partial x_i}
+g_i= \frac{\partial(z_{\text{yes}}-z_{\text{no}})} {\partial x_i}
 $$
 
-其中，$x_i$ 为第 $i$ 个 PMV Token，$g_i$ 为其对应的梯度向量。
+其中， $x_i$ 为第 $i$ 个 PMV Token， $g_i$ 为其对应的梯度向量。
 
 由于输入 PMV Token 为 4096 维，因此得到的梯度同样是一个 4096 维向量。
 
@@ -200,7 +198,7 @@ $$
 M(x)=w^\top x+b
 $$
 
-其中，$w$ 表示模型用于读取该语义的权重向量。
+其中， $w$ 表示模型用于读取该语义的权重向量。
 
 对输入特征求导，得到对应权重。
 
@@ -213,9 +211,7 @@ $$
 然而，实际的 LLM Decoder 是一个复杂的非线性函数。根据一阶泰勒展开，我们可以在当前输入附近对其进行局部线性近似。
 
 $$
-M(x+\Delta x)
-\approx
-M(x)+\nabla_xM(x)^\top\Delta x
+M(x+\Delta x) \approx M(x)+\nabla_xM(x)^\top\Delta x
 $$
 
 此时，梯度可以看作局部线性函数的权重向量。
@@ -225,8 +221,7 @@ $$
 利用 DaP 论文中的雅可比矩阵，可以把同一个梯度写成下面的形式。
 
 $$
-g_i=J_{\pi,i}^{\top}
-(w_{\text{yes}}-w_{\text{no}})
+g_i=J_{\pi,i}^{\top} (w_{\text{yes}}-w_{\text{no}})
 $$
 
 式中使用以下三个量。
@@ -282,10 +277,10 @@ Token H + Person Prompt → Decoder → 梯度 gH
 对于同一个对象区域内的多个视觉 Token，我们将其对应的梯度向量进行逐维求和。
 
 $$
-g^{(k)}=\sum_{i\in\mathcal M_k}g_i^{(k)}
+g^{(k)}=\sum_{i\in\mathcal{M}_k}g_i^{(k)}
 $$
 
-其中，$\mathcal M_k$ 表示第 $k$ 个校准样本的目标区域。
+其中， $\mathcal{M}_k$ 表示第 $k$ 个校准样本的目标区域。
 
 以上面的人物框为例，先把 A 到 H 的八个梯度在第 1 维上的数值相加，再对其余维度做同样的事。八个 4096 维向量最终合成一个 4096 维向量。同一维上方向一致的影响会叠加，方向相反的影响可能抵消。
 
@@ -319,19 +314,10 @@ $$
 将以上步骤合并，可以写出探针的构造公式。
 
 $$
-\boxed{
-d_c=
-\operatorname{Normalize}
-\left(
-\sum_k w_k
-\sum_{i\in\mathcal M_k}
-\nabla_{x_{k,i}}
-(z_{\text{yes}}-z_{\text{no}})
-\right)
-}
+\boxed{d_c= \mathrm{Normalize} \left( \sum_k w_k \sum_{i\in\mathcal{M}_k} \nabla_{x_{k,i}} (z_{\text{yes}}-z_{\text{no}}) \right)}
 $$
 
-其中，$w_k$ 是按视频等权分配给第 $k$ 个样本的权重。$d_c$ 是概念 $c$ 的候选语义探针。
+其中， $w_k$ 是按视频等权分配给第 $k$ 个样本的权重。 $d_c$ 是概念 $c$ 的候选语义探针。
 
 通过改变目标语义、校准样本及自然语言问题，可以进一步构建不同的语义探针。
 
@@ -344,15 +330,15 @@ $$
 完成离线语义探针构造后，我们将所有语义探针保存为一个语义方向矩阵。
 
 $$
-D\in\mathbb R^{K\times4096}
+D\in\mathbb{R}^{K\times4096}
 $$
 
-其中，$K$ 表示语义探针的数量。
+其中， $K$ 表示语义探针的数量。
 
 新视频经过视觉编码与合并后，得到包含 $N$ 个视觉 Token 的特征矩阵。
 
 $$
-X\in\mathbb R^{N\times4096}
+X\in\mathbb{R}^{N\times4096}
 $$
 
 通过计算视觉 Token 与不同语义探针的点积，获得每个 Token 对不同目标语义的响应分数。
@@ -364,7 +350,7 @@ $$
 响应矩阵的形状为
 
 $$
-S\in\mathbb R^{N\times K}
+S\in\mathbb{R}^{N\times K}
 $$
 
 矩阵的每一行对应一个位置，每一列对应一种语义。取出人物这一列，按原位置排回画面，就能看到哪些位置的人物响应较强。对其他概念重复这个过程，即可得到各自的响应热力图。
